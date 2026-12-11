@@ -1,3 +1,5 @@
+//starting data loaded into db within migrate.ts
+
 import type { Category, MuscleGroup } from "../types.js";
 
 export interface CatalogExercise {

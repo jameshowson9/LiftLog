@@ -58,12 +58,16 @@ CREATE TABLE IF NOT EXISTS sets (
 `;
 
 export async function migrate(): Promise<void> {
+  //runs all create statements within schema above in one go creating db
   await pool.query(SCHEMA);
 
   const names = EXERCISE_CATALOG.map((e) => e.name);
   const categories = EXERCISE_CATALOG.map((e) => e.category);
   const groups = EXERCISE_CATALOG.map((e) => e.muscleGroup);
+
+  //borrows a connection process allowing connection to be made from server to db running a query adn then returning the connection
   await pool.query(
+    //loads all excercises into the db unnest zips all into rows, on conflift if already exists skip so restart never creates duplicates
     `INSERT INTO exercises (name, category, muscle_group)
      SELECT * FROM unnest($1::text[], $2::text[], $3::text[])
      ON CONFLICT DO NOTHING`,
